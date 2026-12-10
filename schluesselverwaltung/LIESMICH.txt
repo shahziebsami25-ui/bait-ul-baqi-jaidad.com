@@ -1,0 +1,35 @@
+SCHLÜSSELVERWALTUNG
+===================
+
+Öffnen
+  Doppelklick auf index.html (öffnet im Browser). Es wird kein Server gebraucht.
+
+Mit VS Code bearbeiten
+  1. VS Code starten -> Datei -> Ordner öffnen -> diesen Ordner wählen.
+  2. Empfohlen: Erweiterung "Live Server" installieren, dann Rechtsklick auf
+     index.html -> "Open with Live Server". Änderungen erscheinen sofort.
+
+Dateien
+  index.html  Aufbau der Seite (Reiter, Überschriften)
+  style.css   Aussehen. Farben stehen ganz oben unter :root
+  script.js   Funktionen. Oben stehen die Türen (DOORS) und die Spalten (PF)
+  daten.js    Startdaten (die 18 Personen). Nur relevant beim ersten Öffnen
+              oder nach "Auf Startdaten zurücksetzen"
+
+Wo werden Änderungen gespeichert?
+  Im Browser (localStorage). Das gilt nur für diesen Browser auf diesem Gerät.
+  Im Reiter "Datensicherung" kannst du eine Sicherung als Datei speichern und
+  woanders wieder laden. Bitte regelmäßig sichern.
+
+Online stellen
+  Den ganzen Ordner auf einen Webspace laden, z. B. GitHub Pages, Netlify oder
+  den eigenen Server. Alle Geräte teilen dann nicht automatisch die Daten.
+  Dafür bräuchte es eine Datenbank. Bis dahin: Sicherung laden und speichern.
+
+Tür hinzufügen
+  In script.js die Liste DOORS ergänzen (am Ende anhängen).
+
+Wie "Tür finden" die Berechtigten zuordnet
+  Eine Person gehört zu einem Schlüssel, wenn ihre "Schlüsselnummer" oder
+  "Weitere Nummer" genau der Nummer des Schlüssels entspricht. In einem Feld
+  können mehrere Nummern stehen, getrennt mit + , oder ;

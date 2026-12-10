@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schlüsselverwaltung</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Schlüsselverwaltung</h1>
+<nav role="tablist" aria-label="Bereiche">
+<button role="tab" data-v="tuer" aria-selected="true">Tür finden</button>
+<button role="tab" data-v="personen" aria-selected="false">Berechtigte</button>
+<button role="tab" data-v="nummer" aria-selected="false">Schlüssel Nummer</button>
+<button role="tab" data-v="daten" aria-selected="false">Datensicherung</button>
+</nav>
+</header>
+<main>
+<section id="tuer">
+<h2>Welche Schlüssel öffnen diese Tür?</h2>
+<p class="lead">Wähle eine Tür, eine Schlüsselnummer oder beides. Du siehst die passenden Schlüssel und wer sie hat.</p>
+<div class="chips" id="doorchips"></div>
+<div class="bar"><label class="sel">Schlüsselnummer <select id="nrsel"></select></label></div>
+<div id="doorres"></div>
+</section>
+<section id="personen" hidden>
+<h2>Berechtigte</h2>
+<div class="meta">
+<label>Stand<input id="m_stand"></label>
+<label>Ersatzschlüssel im Vorrat<input id="m_ers"></label>
+</div>
+<div class="bar"><input type="search" id="q" placeholder="Suchen" aria-label="Suchen"><button class="btn" id="addp">Person hinzufügen</button></div>
+<div class="scroll"><table><thead><tr id="phead"></tr></thead><tbody id="pbody"></tbody></table></div>
+</section>
+<section id="nummer" hidden>
+<h2>Schlüssel Nummer</h2>
+<p class="lead">Lege pro Schlüssel eine Zeile an und tippe auf ein Feld, um ein X zu setzen.</p>
+<div class="bar"><button class="btn" id="addk">Schlüssel hinzufügen</button></div>
+<div class="scroll"><table><thead><tr id="khead"></tr></thead><tbody id="kbody"></tbody></table></div>
+<p class="empty" id="kempty">Noch kein Schlüssel angelegt.</p>
+</section>
+<section id="daten" hidden>
+<h2>Datensicherung</h2>
+<p class="lead">Deine Änderungen werden in diesem Browser gespeichert. Speichere regelmäßig eine Sicherung als Datei, damit nichts verloren geht und du die Daten auf ein anderes Gerät mitnehmen kannst.</p>
+<div class="bar">
+<button class="btn" id="exp">Sicherung speichern</button>
+<button class="btn alt" id="impb">Sicherung laden</button>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<button class="btn alt" id="reset">Auf Startdaten zurücksetzen</button>
+</div>
+<p class="status" id="st" role="status"></p>
+</section>
+</main>
+</div>
+<script src="daten.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
