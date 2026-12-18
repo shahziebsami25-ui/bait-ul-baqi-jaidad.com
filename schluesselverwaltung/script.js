@@ -1,3 +1,19 @@
+import { initializeApp } from "https://gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCVcpQpqnQAndFdqOCEwbPDNcMloKTe-ZMFN",
+  authDomain: "baitulbaqi-jaidad.firebaseapp.com",
+  projectId: "baitulbaqi-jaidad",
+  storageBucket: "baitulbaqi-jaidad.firebasestorage.app",
+  messagingSenderId: "144646131417",
+  appId: "1:144646131417:web:d9831c235349d20dc08bc8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const docRef = doc(db, "schluessel", "aktuell");
+
 /* Schlüsselverwaltung – Logik. Speicherung: localStorage im Browser. */
 var STORAGE_KEY = "schluesselverwaltung-v1";
 
@@ -24,7 +40,11 @@ function load() {
   try { var t = localStorage.getItem(STORAGE_KEY); if (t) return JSON.parse(t); } catch (e) {}
   return fromSeed();
 }
-function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) { status("Speichern im Browser nicht möglich.", true); } }
+function save() {
+  setDoc(docRef, S).catch(function(e) {
+    console.error("Fehler beim Speichern:", e);
+  });
+}
 
 /* ---------- Gemeinsames ---------- */
 function delBtn(onGo) {
@@ -180,8 +200,27 @@ $("reset").onclick = function () {
 };
 
 /* ---------- Start ---------- */
-function show() { $("m_stand").value = S.meta.stand || ""; $("m_ers").value = S.meta.ersatz || ""; renderPeople(); renderKeys(); door(); }
-S = load(); show();
+function show() {
+  if (!S) return;
+  $("m_stand").value = S.meta.stand || "";
+  $("m_ers").value = S.meta.ersatz || "";
+  renderPeople();
+  renderKeys();
+  door();
+}
+
+S = fromSeed();
+show();
+
+onSnapshot(docRef, function(snap) {
+  if (snap.exists()) {
+    S = snap.data();
+    show();
+  } else {
+    save();
+  }
+});
+
 
 /* ---------- Tabs ---------- */
 var V = ["tuer", "personen", "nummer", "daten"], tabs = document.querySelectorAll("nav button");
