@@ -1,5 +1,3 @@
-import { initializeApp } from "https://gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCVcpQpqnQAndFdqOCEwbPDNcMloKTe-ZMFN",
@@ -10,9 +8,10 @@ const firebaseConfig = {
   appId: "1:144646131417:web:d9831c235349d20dc08bc8"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const docRef = doc(db, "schluessel", "aktuell");
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const docRef = db.collection("schluessel").doc("aktuell");
+
 
 /* Schlüsselverwaltung – Logik. Speicherung: localStorage im Browser. */
 var STORAGE_KEY = "schluesselverwaltung-v1";
@@ -41,7 +40,7 @@ function load() {
   return fromSeed();
 }
 function save() {
-  setDoc(docRef, S).catch(function(e) {
+  docRef.set(S).catch(function(e) {
     console.error("Fehler beim Speichern:", e);
   });
 }
@@ -212,7 +211,7 @@ function show() {
 S = fromSeed();
 show();
 
-onSnapshot(docRef, function(snap) {
+docRef.onSnapshot(function(snap) {
   if (snap.exists()) {
     S = snap.data();
     show();
