@@ -8,9 +8,25 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
+  <div id="auth_box" style="max-width:380px; margin:60px auto; padding:24px; background:#fff; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); font-family:sans-serif;">
+    <h2 style="margin-top:0;">Schlüsselverwaltung</h2>
+    <p style="color:#555; font-size:14px;">Bitte anmelden oder registrieren, um fortzufahren.</p>
+    <input type="email" id="auth_email" placeholder="E-Mail-Adresse" style="width:100%; padding:10px; margin-bottom:10px; box-sizing:border-box;">
+    <input type="password" id="auth_pass" placeholder="Passwort (mind. 6 Zeichen)" style="width:100%; padding:10px; margin-bottom:14px; box-sizing:border-box;">
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button type="button" class="btn" id="btn_login" style="flex:1;">Anmelden</button>
+      <button type="button" class="btn alt" id="btn_reg" style="flex:1;">Registrieren</button>
+    </div>
+    <button type="button" class="btn" id="btn_google" style="width:100%; background:#4285F4; color:#fff;">Mit Google anmelden</button>
+    <p id="auth_msg" style="color:#c00; font-size:13px; margin-top:10px;"></p>
+  </div>
+<div class="wrap" id="app_wrap" hidden>
 <header>
 <h1>Schlüsselverwaltung</h1>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span id="user_info" style="font-size:13px; color:#555;"></span>
+        <button type="button" class="btn alt" id="btn_logout" style="padding:4px 10px; font-size:13px;">Abmelden</button>
+      </div>
 <nav role="tablist" aria-label="Bereiche">
 <button role="tab" data-v="tuer" aria-selected="true">Tür finden</button>
 <button role="tab" data-v="personen" aria-selected="false">Berechtigte</button>
@@ -56,6 +72,7 @@
 </main>
 </div>
 <script src="https://gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="daten.js"></script>
 <script src="script.js"></script>

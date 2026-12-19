@@ -198,7 +198,10 @@ $("reset").onclick = function () {
   S = fromSeed(); save(); show(); status("Startdaten geladen.");
 };
 
-/* ---------- Start ---------- */
+/* ------- Start & Login ------- */
+const auth = firebase.auth();
+let unsubSnap = null;
+
 function show() {
   if (!S) return;
   $("m_stand").value = S.meta.stand || "";
@@ -208,18 +211,53 @@ function show() {
   door();
 }
 
-S = fromSeed();
-show();
+$("btn_login").onclick = function() {
+  $("auth_msg").textContent = "";
+  auth.signInWithEmailAndPassword($("auth_email").value.trim(), $("auth_pass").value)
+    .catch(function(e) { $("auth_msg").textContent = "Fehler: " + e.message; });
+};
 
-docRef.onSnapshot(function(snap) {
-  if (snap.exists()) {
-    S = snap.data();
+$("btn_reg").onclick = function() {
+  $("auth_msg").textContent = "";
+  auth.createUserWithEmailAndPassword($("auth_email").value.trim(), $("auth_pass").value)
+    .catch(function(e) { $("auth_msg").textContent = "Fehler: " + e.message; });
+};
+
+$("btn_google").onclick = function() {
+  $("auth_msg").textContent = "";
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider)
+    .catch(function(e) { $("auth_msg").textContent = "Fehler: " + e.message; });
+};
+
+$("btn_logout").onclick = function() {
+  auth.signOut();
+};
+
+auth.onAuthStateChanged(function(user) {
+  if (user) {
+    $("auth_box").hidden = true;
+    $("app_wrap").hidden = false;
+    $("user_info").textContent = "Angemeldet als: " + (user.email || user.displayName);
+
+    S = fromSeed();
     show();
+
+    if (unsubSnap) unsubSnap();
+    unsubSnap = docRef.onSnapshot(function(snap) {
+      if (snap.exists) {
+        S = snap.data();
+        show();
+      } else {
+        save();
+      }
+    });
   } else {
-    save();
+    if (unsubSnap) { unsubSnap(); unsubSnap = null; }
+    $("auth_box").hidden = false;
+    $("app_wrap").hidden = true;
   }
 });
-
 
 /* ---------- Tabs ---------- */
 var V = ["tuer", "personen", "nummer", "daten"], tabs = document.querySelectorAll("nav button");
