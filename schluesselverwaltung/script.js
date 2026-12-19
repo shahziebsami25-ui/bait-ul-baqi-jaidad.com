@@ -1,11 +1,11 @@
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCVcpQpqnQAndFdqOCEwbPDNcMloKTe-ZMFN",
+  apiKey: "AIzaSyCVCpDnQAnDfQdOCeWbPDNcM1okTe-ZWFM",
   authDomain: "baitulbaqi-jaidad.firebaseapp.com",
   projectId: "baitulbaqi-jaidad",
   storageBucket: "baitulbaqi-jaidad.firebasestorage.app",
   messagingSenderId: "144646131417",
-  appId: "1:144646131417:web:d9831c235349d20dc08bc8"
+  appId: "1:144646131417:web:d9831c235349d20dc0b8c8"
 };
 
 firebase.initializeApp(firebaseConfig);
