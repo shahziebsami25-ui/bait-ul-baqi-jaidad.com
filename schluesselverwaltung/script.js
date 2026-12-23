@@ -99,7 +99,13 @@ function getExtraCols() {
   return S.extraCols;
 }
 
-function renderKeyHead() {
+
+
+$("addcol").onclick = function () {
+  var name = prompt("Name der neuen Spalte (z. B. Bemerkung oder Standort):");
+  if (!name || !name.trim()) return;
+  getExtraCols().push({ id: "col_" + uid(), name: name.trim() });
+  save();function renderKeyHead() {
   var h = $("khead");
   h.textContent = "";
   h.appendChild(el("th", "sm", "Sort."));
@@ -109,7 +115,7 @@ function renderKeyHead() {
     h.appendChild(el("th", "c", d));
   });
   getExtraCols().forEach(function (col, cIdx) {
-    var th = el("th", "", col.name + " ");
+    var th = el("th", "c", col.name + " ");
     var delC = el("button", "del", "×");
     delC.type = "button";
     delC.title = "Spalte löschen";
@@ -198,17 +204,23 @@ function renderKeys(focusLast) {
     });
 
     extraCols.forEach(function (col) {
-      var tdEx = el("td"), inpEx = el("input");
+      var cEx = el("td", "c"), bEx = el("button", "tg");
+      bEx.setAttribute("aria-label", col.name);
       if (!k.extra) k.extra = {};
-      inpEx.value = k.extra[col.id] || "";
-      inpEx.placeholder = col.name;
-      inpEx.onchange = function () {
+      function paintEx() {
+        var on = !!k.extra[col.id];
+        bEx.setAttribute("aria-pressed", on ? "true" : "false");
+        bEx.textContent = on ? "✓" : "";
+      }
+      bEx.onclick = function () {
         if (!k.extra) k.extra = {};
-        k.extra[col.id] = inpEx.value;
+        k.extra[col.id] = !k.extra[col.id];
         save();
+        paintEx();
       };
-      tdEx.appendChild(inpEx);
-      tr.appendChild(tdEx);
+      paintEx();
+      cEx.appendChild(bEx);
+      tr.appendChild(cEx);
     });
 
     var e = el("td");
@@ -238,10 +250,13 @@ $("addk").onclick = function () {
 };
 
 $("addcol").onclick = function () {
-  var name = prompt("Name der neuen Spalte (z. B. Bemerkung oder Standort):");
+  var name = prompt("Name der neuen Spalte (z. B. Keller oder Lager):");
   if (!name || !name.trim()) return;
   getExtraCols().push({ id: "col_" + uid(), name: name.trim() });
   save();
+  renderKeys();
+};
+
   renderKeys();
 };
 
