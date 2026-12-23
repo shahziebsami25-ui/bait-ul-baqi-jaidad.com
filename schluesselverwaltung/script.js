@@ -91,37 +91,160 @@ $("addp").onclick = function () {
 $("m_stand").onchange = function () { S.meta.stand = this.value; save(); };
 $("m_ers").onchange = function () { S.meta.ersatz = this.value; save(); };
 
-/* ---------- Schlüssel Nummer ---------- */
-$("khead").appendChild(el("th", "", "#"));
-$("khead").appendChild(el("th", "", "Anzahl verfügbar"));
-DOORS.forEach(function (d) { $("khead").appendChild(el("th", "c", d)); }); $("khead").appendChild(el("th"));
+/* ------- Schlüssel Nummer ------- */
+var dragIdx = null;
+
+function getExtraCols() {
+  if (!S.extraCols) S.extraCols = [];
+  return S.extraCols;
+}
+
+function renderKeyHead() {
+  var h = $("khead");
+  h.textContent = "";
+  h.appendChild(el("th", "sm", "Sort."));
+  h.appendChild(el("th", "", "#"));
+  h.appendChild(el("th", "", "Anzahl verfügbar"));
+  DOORS.forEach(function (d) {
+    h.appendChild(el("th", "c", d));
+  });
+  getExtraCols().forEach(function (col, cIdx) {
+    var th = el("th", "", col.name + " ");
+    var delC = el("button", "del", "×");
+    delC.type = "button";
+    delC.title = "Spalte löschen";
+    delC.onclick = function () {
+      if (!confirm("Spalte \"" + col.name + "\" wirklich löschen?")) return;
+      S.extraCols.splice(cIdx, 1);
+      save();
+      renderKeys();
+    };
+    th.appendChild(delC);
+    h.appendChild(th);
+  });
+  h.appendChild(el("th", "", ""));
+}
+
+function moveKey(from, to) {
+  if (to < 0 || to >= S.keys.length || from === to) return;
+  var item = S.keys.splice(from, 1)[0];
+  S.keys.splice(to, 0, item);
+  save();
+  renderKeys();
+}
+
 function renderKeys(focusLast) {
-  var body = $("kbody"); body.textContent = "";
-  S.keys.forEach(function (k) {
-    var tr = el("tr"), td = el("td", "nr"), i = el("input");
-    i.value = k.nr || ""; i.placeholder = "Nummer"; i.setAttribute("aria-label", "Schlüsselnummer");
+  renderKeyHead();
+  var body = $("kbody");
+  body.textContent = "";
+  var extraCols = getExtraCols();
+
+  S.keys.forEach(function (k, idx) {
+    var tr = el("tr");
+    tr.draggable = true;
+    tr.ondragstart = function () { dragIdx = idx; tr.style.opacity = "0.5"; };
+    tr.ondragend = function () { dragIdx = null; tr.style.opacity = ""; };
+    tr.ondragover = function (ev) { ev.preventDefault(); };
+    tr.ondrop = function (ev) {
+      ev.preventDefault();
+      if (dragIdx !== null && dragIdx !== idx) moveKey(dragIdx, idx);
+    };
+
+    var tdMove = el("td", "sm");
+    tdMove.style.whiteSpace = "nowrap";
+    var bUp = el("button", "btn alt", "↑");
+    bUp.type = "button";
+    bUp.style.padding = "2px 6px";
+    bUp.disabled = idx === 0;
+    bUp.onclick = function () { moveKey(idx, idx - 1); };
+
+    var bDn = el("button", "btn alt", "↓");
+    bDn.type = "button";
+    bDn.style.padding = "2px 6px";
+    bDn.style.marginLeft = "3px";
+    bDn.disabled = idx === S.keys.length - 1;
+    bDn.onclick = function () { moveKey(idx, idx + 1); };
+    tdMove.appendChild(bUp);
+    tdMove.appendChild(bDn);
+    tr.appendChild(tdMove);
+
+    var td = el("td", "nr"), i = el("input");
+    i.value = k.nr || "";
+    i.placeholder = "Nummer";
+    i.setAttribute("aria-label", "Schlüsselnummer");
     i.onchange = function () { k.nr = i.value; save(); refreshNums(); door(); };
-    td.appendChild(i); tr.appendChild(td);
+    td.appendChild(i);
+    tr.appendChild(td);
+
     var ta = el("td", "sm"), ia = el("input");
-    ia.value = k.anz || ""; ia.setAttribute("aria-label", "Anzahl verfügbar"); ia.inputMode = "numeric";
+    ia.value = k.anz || "";
+    ia.setAttribute("aria-label", "Anzahl verfügbar");
     ia.onchange = function () { k.anz = ia.value; save(); door(); };
-    ta.appendChild(ia); tr.appendChild(ta);
+    ta.appendChild(ia);
+    tr.appendChild(ta);
+
     DOORS.forEach(function (d, n) {
       var c = el("td", "c"), b = el("button", "tg");
       b.setAttribute("aria-label", d);
-      function paint() { var on = !!k["d" + n]; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "X" : ""; }
+      function paint() {
+        var on = !!k["d" + n];
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.textContent = on ? "✓" : "";
+      }
       b.onclick = function () { k["d" + n] = !k["d" + n]; save(); paint(); door(); };
-      paint(); c.appendChild(b); tr.appendChild(c);
+      paint();
+      c.appendChild(b);
+      tr.appendChild(c);
     });
+
+    extraCols.forEach(function (col) {
+      var tdEx = el("td"), inpEx = el("input");
+      if (!k.extra) k.extra = {};
+      inpEx.value = k.extra[col.id] || "";
+      inpEx.placeholder = col.name;
+      inpEx.onchange = function () {
+        if (!k.extra) k.extra = {};
+        k.extra[col.id] = inpEx.value;
+        save();
+      };
+      tdEx.appendChild(inpEx);
+      tr.appendChild(tdEx);
+    });
+
     var e = el("td");
-    e.appendChild(delBtn(function () { S.keys = S.keys.filter(function (x) { return x !== k; }); save(); renderKeys(); door(); }));
-    tr.appendChild(e); body.appendChild(tr);
+    e.appendChild(delBtn(function () {
+      S.keys = S.keys.filter(function (x) { return x.id !== k.id; });
+      save();
+      renderKeys();
+      refreshNums();
+      door();
+    }));
+    tr.appendChild(e);
+    body.appendChild(tr);
   });
+
   $("kempty").hidden = S.keys.length > 0;
   refreshNums();
-  if (focusLast && body.lastChild) body.lastChild.querySelector("input").focus();
+  if (focusLast && body.lastChild) {
+    var nrInput = body.lastChild.querySelector(".nr input");
+    if (nrInput) nrInput.focus();
+  }
 }
-$("addk").onclick = function () { S.keys.push({ id: uid(), nr: "" }); save(); renderKeys(true); };
+
+$("addk").onclick = function () {
+  S.keys.push({ id: uid(), nr: "", extra: {} });
+  save();
+  renderKeys(true);
+};
+
+$("addcol").onclick = function () {
+  var name = prompt("Name der neuen Spalte (z. B. Bemerkung oder Standort):");
+  if (!name || !name.trim()) return;
+  getExtraCols().push({ id: "col_" + uid(), name: name.trim() });
+  save();
+  renderKeys();
+};
+
 
 /* ---------- Tür finden ---------- */
 var cur = null;
