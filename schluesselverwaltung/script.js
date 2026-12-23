@@ -99,13 +99,7 @@ function getExtraCols() {
   return S.extraCols;
 }
 
-
-
-$("addcol").onclick = function () {
-  var name = prompt("Name der neuen Spalte (z. B. Bemerkung oder Standort):");
-  if (!name || !name.trim()) return;
-  getExtraCols().push({ id: "col_" + uid(), name: name.trim() });
-  save();function renderKeyHead() {
+function renderKeyHead() {
   var h = $("khead");
   h.textContent = "";
   h.appendChild(el("th", "sm", "Sort."));
@@ -254,9 +248,6 @@ $("addcol").onclick = function () {
   if (!name || !name.trim()) return;
   getExtraCols().push({ id: "col_" + uid(), name: name.trim() });
   save();
-  renderKeys();
-};
-
   renderKeys();
 };
 
